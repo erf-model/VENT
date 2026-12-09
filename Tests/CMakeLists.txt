@@ -1,0 +1,80 @@
+# VENT's tests. ERF's own regression suite is not registered (the top-level CMakeLists.txt hands
+# ERF ERF_ENABLE_TESTS=OFF). VENT's regression tests are registered here with ERF_ENABLE_TESTS;
+# VENT's unit tests are built into ERF's GoogleTest executable with ERF_ENABLE_UNIT_TESTS
+# (Coolers/ERFStructureModel.cmake) and registered by ERF with its own.
+
+if(_vent_tests)
+  if(NOT TARGET fcompare)
+    message(FATAL_ERROR "VENT's tests need the AMReX tool fcompare, which ERF builds only with "
+                        "its internal AMReX (ERF_USE_INTERNAL_AMREX=ON)")
+  endif()
+  find_program(VENT_TEST_BASH bash REQUIRED)
+
+  if(NOT DEFINED ERF_TEST_NRANKS OR "${ERF_TEST_NRANKS}" STREQUAL "")
+    set(ERF_TEST_NRANKS 2 CACHE STRING "Number of MPI ranks to use for each regression test" FORCE)
+  endif()
+  if(NOT ERF_TEST_NRANKS MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "ERF_TEST_NRANKS must be a positive whole number, not '${ERF_TEST_NRANKS}'")
+  endif()
+
+  # The command that runs erf_exec on n ranks; the bare executable without MPI
+  function(vent_launch out nranks)
+    if(ERF_ENABLE_MPI)
+      set(${out} ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${nranks} ${MPIEXEC_PREFLAGS}
+                 $<TARGET_FILE:erf_exec> PARENT_SCOPE)
+    else()
+      set(${out} $<TARGET_FILE:erf_exec> PARENT_SCOPE)
+    endif()
+  endfunction()
+  vent_launch(_vent_run ${ERF_TEST_NRANKS})
+  # The restart runs on one rank, so the checkpoint is read on another rank count than wrote it
+  vent_launch(_vent_run_one 1)
+
+  # Exec/Skeleton (see its README.md). The flow needs no precision-specific gold: each
+  # comparison is between two runs of this executable.
+  set(_vent_skel_dir "${CMAKE_CURRENT_BINARY_DIR}/Skeleton")
+  file(MAKE_DIRECTORY "${_vent_skel_dir}")
+  set(_vent_skel ${VENT_TEST_BASH} "${CMAKE_CURRENT_SOURCE_DIR}/skeleton_test.sh")
+  set(_vent_skel_args "${PROJECT_SOURCE_DIR}/Exec/Skeleton/inputs_skeleton" $<TARGET_FILE:fcompare> --)
+
+  # Motivation: the model must be compiled in under the name the deck selects, be called at
+  # start-up, every step and at the end, and write its record into every checkpoint.
+  add_test(NAME VENT_Skeleton_Run
+           COMMAND ${_vent_skel} run ${_vent_skel_args} ${_vent_run}
+           WORKING_DIRECTORY "${_vent_skel_dir}")
+  set_tests_properties(VENT_Skeleton_Run PROPERTIES FIXTURES_SETUP VentSkeletonRun)
+
+  # Motivation: a model without cooler units must leave the flow as it is without the model.
+  add_test(NAME VENT_Skeleton_NoEffect
+           COMMAND ${_vent_skel} no_effect ${_vent_skel_args} ${_vent_run}
+           WORKING_DIRECTORY "${_vent_skel_dir}")
+
+  # Motivation: a restart must find the model's record, on any rank count, and continue to
+  # the plotfile of the uninterrupted run.
+  add_test(NAME VENT_Skeleton_RestartParity
+           COMMAND ${_vent_skel} restart_parity ${_vent_skel_args} ${_vent_run_one}
+           WORKING_DIRECTORY "${_vent_skel_dir}")
+
+  # Motivation: a checkpoint without the model's record, or with a record this executable
+  # does not read, must stop the restart and name the file.
+  add_test(NAME VENT_Skeleton_RestartAbort
+           COMMAND ${_vent_skel} restart_abort ${_vent_skel_args} ${_vent_run}
+           WORKING_DIRECTORY "${_vent_skel_dir}")
+
+  set_tests_properties(VENT_Skeleton_NoEffect VENT_Skeleton_RestartParity VENT_Skeleton_RestartAbort
+                       PROPERTIES FIXTURES_REQUIRED VentSkeletonRun)
+  set_tests_properties(VENT_Skeleton_Run VENT_Skeleton_NoEffect VENT_Skeleton_RestartParity
+                       VENT_Skeleton_RestartAbort PROPERTIES TIMEOUT 600 LABELS "vent;regression")
+
+  # As ERF's Tests/CMakeLists.txt does for its own suite: one TMPDIR per test.
+  # Open MPI 4 keeps one session directory per user under TMPDIR; concurrent mpiexec
+  # launches race on it. Open MPI 5 makes the directory unique per launch itself.
+  if(ERF_ENABLE_MPI)
+    get_property(_vent_reg_tests DIRECTORY PROPERTY TESTS)
+    foreach(_vent_test IN LISTS _vent_reg_tests)
+      file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/tmp/${_vent_test}")
+      set_property(TEST ${_vent_test} APPEND PROPERTY ENVIRONMENT
+        "TMPDIR=${CMAKE_CURRENT_BINARY_DIR}/tmp/${_vent_test}")
+    endforeach()
+  endif()
+endif()

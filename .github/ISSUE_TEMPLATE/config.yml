@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Ask a question / get support
+    url: https://github.com/erf-model/VENT/tree/development/Docs/sphinx_doc
+    about: Please see the documentation sources (Docs/sphinx_doc) for general questions instead of opening an issue.

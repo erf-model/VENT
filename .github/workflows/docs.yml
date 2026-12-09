@@ -1,0 +1,59 @@
+name: DocHTML -- Build
+
+# Builds VENT's Sphinx pages (Docs/sphinx_doc) with warnings as errors on every PR and on every
+# push to development. A push to development also publishes them to GitHub Pages
+# (https://erf-model.github.io/VENT/) when the repository variable VENT_PUBLISH_DOCS is "true";
+# until GitHub Pages is switched on for the repository the variable stays unset and nothing is
+# published.
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.event.pull_request.number || github.ref }}-${{ github.head_ref }}-docs
+  cancel-in-progress: ${{ github.ref != 'refs/heads/development' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r Docs/sphinx_doc/requirements.txt
+
+      - name: Build Docs
+        run: |
+          sphinx-build -W --keep-going -b html Docs/sphinx_doc Docs/sphinx_doc/_build/html
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development' && vars.VENT_PUBLISH_DOCS == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: Docs/sphinx_doc/_build/html
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/development' && vars.VENT_PUBLISH_DOCS == 'true'
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
