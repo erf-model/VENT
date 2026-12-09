@@ -1,7 +1,7 @@
 Getting started
 ===============
 
-This page builds VENT and runs the skeleton case. For build options, see :doc:`Building`.
+This page builds VENT and runs one case. For build options, see :doc:`Building`.
 
 1. Clone
 --------
@@ -26,8 +26,7 @@ compilers and libraries it needs.
 3. Run a case
 -------------
 
-Each folder in ``Exec`` is a ready-to-run case with its own README. The skeleton case is the
-only one so far:
+Each folder in ``Exec`` is a ready-to-run case with its own README:
 
 .. code-block:: bash
 
@@ -48,7 +47,7 @@ standard output                             one line from the model at start-up 
                                             end of the run
 ``chk00004/vent/Header``,                   the model's checkpoint record
 ``chk00008/vent/Header``
-``plt00008``                                ERF's flow; the model adds nothing to it yet
+``plt00008``                                ERF's flow; the model adds nothing to it
 ==========================================  ===================================================
 
 The two lines are:

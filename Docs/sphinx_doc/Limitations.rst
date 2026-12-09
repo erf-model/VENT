@@ -2,7 +2,7 @@ Limitations
 ===========
 
 This page collects what a VENT run requires, what it does not support, and what is not built or
-tested. It describes the repository skeleton.
+tested.
 
 Run requirements
 ----------------
@@ -20,7 +20,7 @@ Run requirements
      - A restart with the model selected needs ``<checkpoint>/vent/Header`` with version 1
        (:ref:`sec:VentCheckpoint`).
 
-The skeleton has no requirement on the solver, the time step, the mesh or the levels: it reads
+The model has no requirement on the solver, the time step, the mesh or the levels: it reads
 nothing from the flow.
 
 What the model does not do
@@ -38,7 +38,7 @@ What the model does not do
    * - No heat source
      - ERF's structure coupling hands a model the conserved state (density and density times
        potential temperature) at each step, so a model can sample temperature. It has a call
-       for momentum sources only; a model cannot yet add heat to the air.
+       for momentum sources only; a model cannot add heat to the air.
    * - No plotfile fields
      - The model lists no variables for ERF's plotfiles.
    * - One structure model per run
@@ -82,5 +82,5 @@ Build and platforms
    * - GNU Make
      - ``Exec/GNUmakefile`` is provided. Not tested in CI.
    * - FFT solver
-     - CI builds do not enable ``ERF_ENABLE_FFT``. The skeleton case uses the compressible
+     - CI builds do not enable ``ERF_ENABLE_FFT``. The case in ``Exec/Skeleton`` uses the compressible
        solver and does not need it.

@@ -3,8 +3,7 @@
 Inputs
 ======
 
-VENT's keys will start with ``vent.``. The skeleton reads none: the only key a deck needs is
-ERF's own selector.
+The model reads no keys of its own. The only key a deck needs is ERF's own selector.
 
 General rules:
 
@@ -12,9 +11,6 @@ General rules:
   nothing of VENT runs.
 - ERF stops the run when ``erf.structures.model`` names a model that is not compiled into the
   executable, and lists the names it accepts.
-- Every key VENT adds later will be range-checked at start-up. The run will stop, naming the
-  key, when one is out of range or not finite. Each key will be listed here with its values
-  and default.
 - Run requirements are in :doc:`Limitations`.
 
 Model selection

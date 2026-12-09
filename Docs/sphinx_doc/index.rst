@@ -6,9 +6,8 @@ VENT
 how much of the heat that a campus's coolers reject returns to their own inlets during a heat
 event, and what that does to cooling margin and facility power.
 
-This is the repository skeleton. VENT registers a structure model named ``vent`` with ERF. The
-model has no cooler units yet and does not change the flow. Every ERF capability (terrain,
-mesh refinement, LES and RANS closures, the surface layer) is available to a VENT run.
+VENT registers a structure model named ``vent`` with ERF. Every ERF capability (terrain, mesh
+refinement, LES and RANS closures, the surface layer) is available to a VENT run.
 
 .. grid:: 1 2 2 2
    :gutter: 3
@@ -17,7 +16,7 @@ mesh refinement, LES and RANS closures, the surface layer) is available to a VEN
       :link: GettingStarted
       :link-type: doc
 
-      Build VENT and run the skeleton case in a few minutes.
+      Build VENT and run a first case in a few minutes.
 
    .. grid-item-card:: Inputs
       :link: Inputs
@@ -29,7 +28,7 @@ mesh refinement, LES and RANS closures, the surface layer) is available to a VEN
       :link: theory/Coupling
       :link-type: doc
 
-      When ERF calls the model, what the skeleton does at each call, and the code layout.
+      When ERF calls the model, what the model does at each call, and the code layout.
 
    .. grid-item-card:: Limitations
       :link: Limitations

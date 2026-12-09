@@ -3,8 +3,8 @@
 ## Purpose
 
 Shows that VENT's structure model `vent` is compiled into `erf_exec`, is called by ERF every
-step, and writes and reads its own record in ERF's checkpoint. The model has no cooler units
-yet, so it must not change the flow.
+step, and writes and reads its own record in ERF's checkpoint. The model has no cooler units,
+so it must not change the flow.
 
 The flow is ERF's advecting isentropic vortex
 (`Submodules/ERF/Exec/RegTests/IsentropicVortex/inputs_advecting`) on a 48 x 48 x 4 mesh in

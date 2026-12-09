@@ -29,7 +29,7 @@ Configurations
 
    .. tab-item:: CPU with MPI
 
-      Runs the skeleton case.
+      Runs the case in ``Exec/Skeleton``.
 
       .. code-block:: bash
 

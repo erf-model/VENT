@@ -8,7 +8,7 @@ VENT puts data center cooling equipment into an ERF flow through ERF's
 interface GALE's turbines and FLARE's conductors and towers also use. ERF supplies the flow at
 the start of each step; a model returns sources that ERF adds to the air.
 
-This page describes the skeleton. The model is registered and called, and returns nothing.
+The model ``vent`` is registered and called, and returns no sources.
 
 The calls ERF makes
 -------------------
@@ -21,7 +21,7 @@ ERF calls the model at the times it calls every structure model.
 
    * - Call
      - When
-     - What the skeleton does
+     - What the model does
    * - constructor
      - once, when ERF starts
      - nothing; it reads no inputs
