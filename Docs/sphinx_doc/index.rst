@@ -2,9 +2,7 @@ VENT
 ====
 
 **VENT** couples data center cooling equipment to the
-`ERF <https://github.com/erf-model/ERF>`__ atmospheric code. Its aim is campus heat rejection:
-how much of the heat that a campus's coolers reject returns to their own inlets during a heat
-event, and what that does to cooling margin and facility power.
+`ERF <https://github.com/erf-model/ERF>`__ atmospheric code, for data center heat rejection.
 
 VENT registers a structure model named ``vent`` with ERF. Every ERF capability (terrain, mesh
 refinement, LES and RANS closures, the surface layer) is available to a VENT run.

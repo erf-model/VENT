@@ -3,9 +3,7 @@ VENT
 
 VENT is a plugin for the
 `Energy Research and Forecasting (ERF) <https://github.com/erf-model/ERF>`__
-atmospheric code. Its aim is data center campus heat rejection: how much of the
-heat that a campus's coolers reject returns to their own inlets during a heat
-event, and what that does to cooling margin and facility power.
+atmospheric code, for data center heat rejection.
 
 VENT takes ERF as a git submodule (``Submodules/ERF``) and changes no ERF file,
 so the atmospheric core, build system and inputs are ERF's own.

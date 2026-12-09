@@ -1,6 +1,6 @@
 # VENT skeleton case: ERF's advecting isentropic vortex (the deck of
 # Submodules/ERF/Exec/RegTests/IsentropicVortex/inputs_advecting on four boxes) with
-# VENT's structure model selected. The model has no cooler units yet, so the flow is
+# VENT's structure model selected. The model has no cooler units, so the flow is
 # that of the same deck without the erf.structures.model line; the CTests check this,
 # the model's lines in the log, and its record in the checkpoint. See README.md.
 

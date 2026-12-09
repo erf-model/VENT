@@ -23,34 +23,16 @@ Run requirements
 The model has no requirement on the solver, the time step, the mesh or the levels: it reads
 nothing from the flow.
 
-What the model does not do
---------------------------
+Structure models
+----------------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Item
-     - Detail
-   * - No cooler units
-     - The model places no units, samples no inlet temperature and adds no momentum source. The
-       flow is that of the same run without the model.
-   * - No heat source
-     - ERF's structure coupling hands a model the conserved state (density and density times
-       potential temperature) at each step, so a model can sample temperature. It has a call
-       for momentum sources only; a model cannot add heat to the air.
-   * - No plotfile fields
-     - The model lists no variables for ERF's plotfiles.
-   * - One structure model per run
-     - ERF selects a single structure model, so ``vent`` cannot run together with another one
-       (GALE's turbines, for example).
+ERF selects a single structure model per run, so ``vent`` cannot run together with another one
+(GALE's turbines, for example).
 
 Mesh and refinement
 -------------------
 
 - The model couples to the finest level of the run.
-- With no units it claims no region of the mesh, so ERF's check that no finer level covers a
-  structure model has nothing to refuse.
 
 Restart
 -------

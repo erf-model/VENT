@@ -1,6 +1,6 @@
 /**
  * @file VENT_GTestModel.cpp
- * @brief Unit tests of the skeleton of VENT's structure model "vent"
+ * @brief Unit tests of VENT's structure model "vent"
  *
  * Coolers/ERFStructureModel.cmake adds this file through erf_structure_model_add_unit_tests,
  * so it is compiled into ERF's erf_unit_tests with ERF's test main, and the model is in
@@ -32,7 +32,7 @@ TEST(VentModel, IsRegisteredAsVent)
     EXPECT_STREQ(model->name(), "vent");
     // It writes <checkpoint>/vent/Header and reads it back, so ERF may restart with it
     EXPECT_TRUE(model->supports_restart());
-    // No cooler units yet: the finest level, no support and no plotfile fields
+    // No cooler units: the finest level, no support and no plotfile fields
     EXPECT_EQ(model->level(0), 0);
     EXPECT_EQ(model->level(2), 2);
     EXPECT_TRUE(model->support().empty());

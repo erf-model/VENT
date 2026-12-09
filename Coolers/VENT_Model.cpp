@@ -1,13 +1,12 @@
 /**
  * @file VENT_Model.cpp
- * @brief VENT's structure model "vent": the registered skeleton, with no physics yet
+ * @brief VENT's structure model "vent"
  *
  * VENT registers one model with ERF's structure coupling
  * (Submodules/ERF/Source/MovingBodies/Coupling/ERF_StructureModel.H);
- * erf.structures.model = vent selects it. This file is the skeleton: the model holds no
- * cooler units, samples nothing and adds no source, so a run with it gives the plotfiles
- * of the same run without it. What it does carry is the plumbing the cooler units will
- * use:
+ * erf.structures.model = vent selects it. The model holds no cooler units, samples
+ * nothing and adds no source, so a run with it gives the plotfiles of the same run
+ * without it. It carries:
  *
  * - the registration and the calls ERF makes (initialize, advance, the momentum-source
  *   call, finalize), each visible as one line in the log;
@@ -50,7 +49,7 @@ public:
 
     const char* name () const override { return "vent"; }
 
-    /// The finest level: with no units yet, the model has no support to place on a level.
+    /// The finest level: with no units, the model has no support to place on a level.
     int level (int finest_level) const override { return finest_level; }
 
     /// No units, so no box: ERF's check against finer levels has nothing to refuse.
@@ -73,7 +72,7 @@ public:
         m_end_time = step.time + step.dt;
     }
 
-    /// Adds nothing: the skeleton has no force on the air.
+    /// Adds nothing: the model has no force on the air.
     void add_momentum_sources (int lev, MultiFab& xmom_src, MultiFab& ymom_src, MultiFab& zmom_src) const override
     {
         amrex::ignore_unused(lev, xmom_src, ymom_src, zmom_src);
@@ -137,7 +136,7 @@ private:
         }
     }
 
-    int m_num_units = 0;        // cooler units; none in the skeleton
+    int m_num_units = 0;        // cooler units
     int m_steps = 0;            // steps advanced in this run (not checkpointed)
     double m_end_time = 0.0;    // end of the last step advanced, or the start time [s]
 };
