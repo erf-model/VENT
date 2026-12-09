@@ -32,7 +32,7 @@ ERF selects a single structure model per run, so ``vent`` cannot run together wi
 Mesh and refinement
 -------------------
 
-- The model couples to the finest level of the run.
+- The model couples to level 0, also in a run with finer levels.
 
 Restart
 -------
@@ -40,7 +40,10 @@ Restart
 - The record holds a format version and the number of units. It holds no flow data.
 - The step count in the end-of-run line is not checkpointed: it counts the steps of the
   current run.
-- A restart on another rank count is supported and tested (:doc:`RegressionTests`).
+- The record is read on any rank count. In an MPI build the restart test compares plotfiles
+  with no tolerance on another rank count (:doc:`RegressionTests`). This holds for the
+  compressible solver. With the anelastic solver, ERF runs on different rank counts differ at
+  round-off, with or without the model.
 
 .. _sec:LimitsBuild:
 

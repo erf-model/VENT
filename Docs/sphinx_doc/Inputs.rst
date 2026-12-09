@@ -59,9 +59,11 @@ file, in the cases below.
      - ``... has version N; this executable reads version 1``
    * - The number of units differs from the run's
      - ``... holds N cooler units; this run has 0``
+   * - The file is empty or is not a record
+     - ``cannot read ...``
 
 A checkpoint written with the model can be restarted without it: ERF does not read the record
-then.
+then. A regression test covers this.
 
 .. _sec:Outputs:
 

@@ -2,8 +2,8 @@ Regression tests
 ================
 
 VENT registers its CTest suite with ``-DERF_ENABLE_TESTS=ON`` (see :doc:`Building`). The input
-decks are in ``Exec``, one directory per case with a README. The tests need MPI or a serial
-build, and ``bash``. ERF's own regression suite is not registered in a VENT build.
+decks are in ``Exec``, one directory per case with a README and the case's test driver. The
+tests run in an MPI or a serial build and need ``bash``. ERF's own regression suite is not registered in a VENT build.
 
 Running
 -------
@@ -25,17 +25,20 @@ The tables below name these checks instead of describing them again.
 - **Record**: the checkpoint's ``vent/Header`` must be the version-1 record of zero units
   (:ref:`sec:VentCheckpoint`).
 - **Restart parity**: the deck runs straight to step 8, and again from the step-4 checkpoint
-  to step 8. The plotfiles must be identical. The restart runs on one rank and the first run on
-  ``ERF_TEST_NRANKS`` ranks (2 by default), so the record is read on another rank count than
-  wrote it.
+  to step 8. The plotfiles must be identical. In an MPI build the first run uses
+  ``ERF_TEST_NRANKS`` ranks (2 by default) and the restart 1 rank (2 when ``ERF_TEST_NRANKS``
+  is 1), so the record is read on another rank count than wrote it. A build without MPI uses
+  one rank for both.
 - **Abort**: the restart must stop with a message naming the file.
 
 Skeleton
 --------
 
 ERF's advecting isentropic vortex runs for eight steps on a 48 x 48 x 4 mesh in four boxes with
-the model selected. The model has no cooler units and must not change the flow. The driver is
-``Tests/skeleton_test.sh``.
+the model selected. The model has no cooler units and must not change the flow. In this flow
+the vertical velocity is zero and the potential temperature is uniform; the comparison has no
+tolerance, so a change in either would still fail it. The driver is
+``Exec/Skeleton/skeleton_test.sh``.
 
 .. list-table::
    :header-rows: 1
@@ -46,11 +49,11 @@ the model selected. The model has no cooler units and must not change the flow. 
    * - ``VENT_Skeleton_Run``
      - Log lines at start-up and at the end, with 8 steps. Record in ``chk00004`` and ``chk00008``.
    * - ``VENT_Skeleton_NoEffect``
-     - Identical plotfile at step 8 against the same deck without ``erf.structures.model``. The reference run must hold no line from the model.
+     - Identical plotfile at step 8 against the same deck without ``erf.structures.model``, run straight and restarted from the step-4 checkpoint written with the model. The reference runs must hold no line from the model.
    * - ``VENT_Skeleton_RestartParity``
      - Restart parity. Log lines name the checkpoint and report 4 steps.
    * - ``VENT_Skeleton_RestartAbort``
-     - Abort for a checkpoint without the record, with ``version 2``, and with ``units 3``.
+     - Abort for a checkpoint without the record, with ``version 2``, with ``units 3``, with another title, and with an empty file.
 
 Test location: `Skeleton <https://github.com/erf-model/VENT/tree/development/Exec/Skeleton>`__
 
@@ -67,6 +70,6 @@ reach the model by its registered name, as ERF does.
    * - Test
      - Checks
    * - ``VentModel.IsRegisteredAsVent``
-     - The executable holds a model registered as ``vent``. It supports restart, couples to the finest level, and claims no support boxes and no plotfile fields.
+     - The executable holds a model registered as ``vent``. It supports restart, couples to level 0, and claims no support boxes and no plotfile fields.
    * - ``VentModel.AddsNothingToTheMomentumSources``
      - Momentum sources filled with known values come back unchanged from the model's call.

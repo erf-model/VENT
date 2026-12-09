@@ -42,7 +42,8 @@ Configurations
 
       .. code-block:: bash
 
-         cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON -DERF_ENABLE_TESTS=ON
+         cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON -DERF_ENABLE_TESTS=ON \
+               -DERF_ENABLE_UNIT_TESTS=ON
          cmake --build cmake-build -j
 
    .. tab-item:: GPU
@@ -76,8 +77,12 @@ CMake options
      - Registers VENT's regression tests (:doc:`RegressionTests`). ERF's suite is not registered.
      - OFF
    * - ``ERF_ENABLE_UNIT_TESTS``
-     - Builds ERF's GoogleTest executables with VENT's unit tests in them.
+     - Builds ERF's GoogleTest executables with VENT's unit tests in them. The default is taken
+       on the first configure of a build folder; give it explicitly when reconfiguring.
      - ``ERF_ENABLE_TESTS``
+   * - ``ERF_TEST_NRANKS``
+     - MPI ranks of each regression test. A positive whole number.
+     - 2
    * - ``VENT_ERF_DIR``
      - ERF source tree to build against. Must hold ``CMake/BuildERFExe.cmake`` and ERF's
        structure coupling.

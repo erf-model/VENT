@@ -32,9 +32,9 @@ TEST(VentModel, IsRegisteredAsVent)
     EXPECT_STREQ(model->name(), "vent");
     // It writes <checkpoint>/vent/Header and reads it back, so ERF may restart with it
     EXPECT_TRUE(model->supports_restart());
-    // No cooler units: the finest level, no support and no plotfile fields
+    // No cooler units: level 0 whatever the finest level is, no support and no plotfile fields
     EXPECT_EQ(model->level(0), 0);
-    EXPECT_EQ(model->level(2), 2);
+    EXPECT_EQ(model->level(2), 0);
     EXPECT_TRUE(model->support().empty());
     EXPECT_TRUE(model->plot_var_names().empty());
 }

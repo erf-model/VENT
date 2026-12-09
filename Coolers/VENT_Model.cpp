@@ -40,8 +40,6 @@ constexpr int vent_checkpoint_version = 1;
 /// First line of <checkpoint>/vent/Header.
 const char* const vent_checkpoint_title = "VENT checkpoint";
 
-} // namespace
-
 class VentModel : public StructureModel
 {
 public:
@@ -49,8 +47,13 @@ public:
 
     const char* name () const override { return "vent"; }
 
-    /// The finest level: with no units, the model has no support to place on a level.
-    int level (int finest_level) const override { return finest_level; }
+    /// Level 0. With no units the model has no support to place on a finer level, and on
+    /// level 0 ERF has no coarser level to restrict a source onto or to checkpoint one for.
+    int level (int finest_level) const override
+    {
+        amrex::ignore_unused(finest_level);
+        return 0;
+    }
 
     /// No units, so no box: ERF's check against finer levels has nothing to refuse.
     std::vector<RealBox> support () const override { return {}; }
@@ -87,6 +90,7 @@ public:
             os << vent_checkpoint_title << "\n"
                << "version " << vent_checkpoint_version << "\n"
                << "units " << m_num_units << "\n";
+            os.close();   // flush before the test: a full disk shows at the write, not at a restart
             if (!os) { Abort("erf.structures.model = vent: cannot write " + dir + "/Header"); }
         }
         ParallelDescriptor::Barrier();
@@ -96,7 +100,8 @@ public:
 
     void finalize () override
     {
-        Print() << std::setprecision(10) << "VENT: finished at t = " << m_end_time << " after "
+        // six digits: the same text in single and double precision for round step sizes
+        Print() << std::setprecision(6) << "VENT: finished at t = " << m_end_time << " after "
                 << m_steps << " steps of this run\n";
     }
 
@@ -115,6 +120,9 @@ private:
         }
         Vector<char> buffer;
         ParallelDescriptor::ReadAndBcastFile(file, buffer);
+        if (buffer.empty()) {
+            Abort("erf.structures.model = vent: cannot read " + file);
+        }
         std::istringstream is(std::string(buffer.dataPtr()));
         std::string title;
         std::string key_version;
@@ -140,5 +148,7 @@ private:
     int m_steps = 0;            // steps advanced in this run (not checkpointed)
     double m_end_time = 0.0;    // end of the last step advanced, or the start time [s]
 };
+
+} // namespace
 
 ERF_REGISTER_STRUCTURE_MODEL(VentModel, "vent")

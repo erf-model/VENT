@@ -53,9 +53,9 @@ Layout
    * - ``Coolers/``
      - VENT's structure model ``vent`` and its unit tests.
    * - ``Exec/``
-     - Cases, one folder each with a README, and the GNU make driver.
+     - Cases, one folder each with a README and its test driver, and the GNU make driver.
    * - ``Tests/``
-     - CTest registration and test drivers.
+     - CTest registration.
    * - ``Docs/sphinx_doc/``
      - Documentation sources.
    * - ``Submodules/ERF``
@@ -66,7 +66,7 @@ Tests
 
 .. code-block:: bash
 
-   cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON -DERF_ENABLE_TESTS=ON
+   cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON -DERF_ENABLE_TESTS=ON -DERF_ENABLE_UNIT_TESTS=ON
    cmake --build cmake-build -j
    ctest --test-dir cmake-build/Tests --output-on-failure
 
