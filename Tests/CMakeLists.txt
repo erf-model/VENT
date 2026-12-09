@@ -17,24 +17,45 @@ if(_vent_tests)
     message(FATAL_ERROR "ERF_TEST_NRANKS must be a positive whole number, not '${ERF_TEST_NRANKS}'")
   endif()
 
-  # The command that runs erf_exec on n ranks; the bare executable without MPI
+  # The command that runs erf_exec on n ranks; the bare executable without MPI. The launcher
+  # variables may hold several words ("flux run", "--oversubscribe --allow-run-as-root"), which
+  # are split here as ERF's Tests/Unit/CMakeLists.txt splits them.
+  if(ERF_ENABLE_MPI)
+    if("${MPIEXEC_EXECUTABLE}" STREQUAL "")
+      message(FATAL_ERROR "VENT's tests need an MPI launcher: set MPIEXEC_EXECUTABLE "
+                          "(and MPIEXEC_NUMPROC_FLAG) for this system")
+    endif()
+    separate_arguments(_vent_mpiexec UNIX_COMMAND "${MPIEXEC_EXECUTABLE}")
+    separate_arguments(_vent_numproc UNIX_COMMAND "${MPIEXEC_NUMPROC_FLAG}")
+    separate_arguments(_vent_preflags UNIX_COMMAND "${MPIEXEC_PREFLAGS}")
+  endif()
   function(vent_launch out nranks)
     if(ERF_ENABLE_MPI)
-      set(${out} ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${nranks} ${MPIEXEC_PREFLAGS}
+      set(${out} ${_vent_mpiexec} ${_vent_numproc} ${nranks} ${_vent_preflags}
                  $<TARGET_FILE:erf_exec> PARENT_SCOPE)
     else()
       set(${out} $<TARGET_FILE:erf_exec> PARENT_SCOPE)
     endif()
   endfunction()
   vent_launch(_vent_run ${ERF_TEST_NRANKS})
-  # The restart runs on one rank, so the checkpoint is read on another rank count than wrote it
-  vent_launch(_vent_run_one 1)
+  # With MPI the restart runs on another rank count than wrote the checkpoint: 1 rank, or 2
+  # when the tests themselves run on 1. A build without MPI has one rank for both.
+  if(ERF_TEST_NRANKS EQUAL 1)
+    set(_vent_restart_nranks 2)
+  else()
+    set(_vent_restart_nranks 1)
+  endif()
+  vent_launch(_vent_run_restart ${_vent_restart_nranks})
+  if(NOT ERF_ENABLE_MPI)
+    set(_vent_restart_nranks 1)
+    message(STATUS "VENT tests: no MPI, so VENT_Skeleton_RestartParity restarts on the same single rank")
+  endif()
 
   # Exec/Skeleton (see its README.md). The flow needs no precision-specific gold: each
   # comparison is between two runs of this executable.
   set(_vent_skel_dir "${CMAKE_CURRENT_BINARY_DIR}/Skeleton")
   file(MAKE_DIRECTORY "${_vent_skel_dir}")
-  set(_vent_skel ${VENT_TEST_BASH} "${CMAKE_CURRENT_SOURCE_DIR}/skeleton_test.sh")
+  set(_vent_skel ${VENT_TEST_BASH} "${PROJECT_SOURCE_DIR}/Exec/Skeleton/skeleton_test.sh")
   set(_vent_skel_args "${PROJECT_SOURCE_DIR}/Exec/Skeleton/inputs_skeleton" $<TARGET_FILE:fcompare> --)
 
   # Motivation: the model must be compiled in under the name the deck selects, be called at
@@ -44,7 +65,8 @@ if(_vent_tests)
            WORKING_DIRECTORY "${_vent_skel_dir}")
   set_tests_properties(VENT_Skeleton_Run PROPERTIES FIXTURES_SETUP VentSkeletonRun)
 
-  # Motivation: a model without cooler units must leave the flow as it is without the model.
+  # Motivation: a model without cooler units must leave the flow as it is without the model,
+  # and a run without the model must restart from a checkpoint written with it.
   add_test(NAME VENT_Skeleton_NoEffect
            COMMAND ${_vent_skel} no_effect ${_vent_skel_args} ${_vent_run}
            WORKING_DIRECTORY "${_vent_skel_dir}")
@@ -52,11 +74,12 @@ if(_vent_tests)
   # Motivation: a restart must find the model's record, on any rank count, and continue to
   # the plotfile of the uninterrupted run.
   add_test(NAME VENT_Skeleton_RestartParity
-           COMMAND ${_vent_skel} restart_parity ${_vent_skel_args} ${_vent_run_one}
+           COMMAND ${_vent_skel} restart_parity ${_vent_skel_args} ${_vent_run_restart}
            WORKING_DIRECTORY "${_vent_skel_dir}")
 
   # Motivation: a checkpoint without the model's record, or with a record this executable
-  # does not read, must stop the restart and name the file.
+  # does not read (another version, another number of units, not a record at all), must stop
+  # the restart and name the file.
   add_test(NAME VENT_Skeleton_RestartAbort
            COMMAND ${_vent_skel} restart_abort ${_vent_skel_args} ${_vent_run}
            WORKING_DIRECTORY "${_vent_skel_dir}")
@@ -65,6 +88,12 @@ if(_vent_tests)
                        PROPERTIES FIXTURES_REQUIRED VentSkeletonRun)
   set_tests_properties(VENT_Skeleton_Run VENT_Skeleton_NoEffect VENT_Skeleton_RestartParity
                        VENT_Skeleton_RestartAbort PROPERTIES TIMEOUT 600 LABELS "vent;regression")
+  if(ERF_ENABLE_MPI)
+    # so that "ctest -j" counts the ranks each test uses
+    set_tests_properties(VENT_Skeleton_Run VENT_Skeleton_NoEffect VENT_Skeleton_RestartAbort
+                         PROPERTIES PROCESSORS ${ERF_TEST_NRANKS})
+    set_tests_properties(VENT_Skeleton_RestartParity PROPERTIES PROCESSORS ${_vent_restart_nranks})
+  endif()
 
   # As ERF's Tests/CMakeLists.txt does for its own suite: one TMPDIR per test.
   # Open MPI 4 keeps one session directory per user under TMPDIR; concurrent mpiexec

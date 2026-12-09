@@ -44,7 +44,8 @@ option(ERF_ENABLE_UNIT_TESTS "Build ERF's GoogleTest executables with VENT's uni
 # framework off is stopped: VENT without it would be ERF alone.
 if(DEFINED ERF_ENABLE_MOVING_BODIES AND NOT ERF_ENABLE_MOVING_BODIES)
   message(FATAL_ERROR "ERF_ENABLE_MOVING_BODIES=${ERF_ENABLE_MOVING_BODIES}: VENT needs ERF's structure "
-                      "coupling. Leave ERF_ENABLE_MOVING_BODIES unset or give ON.")
+                      "coupling. Give -DERF_ENABLE_MOVING_BODIES=ON, or remove the entry with "
+                      "-UERF_ENABLE_MOVING_BODIES.")
 endif()
 option(ERF_ENABLE_MOVING_BODIES "Enable ERF's actuator core and structure coupling and compile in VENT's model (Coolers/, structure model vent)" ON)
 
@@ -74,6 +75,11 @@ set(_vent_tests ${ERF_ENABLE_TESTS})
 set(ERF_ENABLE_TESTS OFF)
 if(_vent_tests)
   set(ERF_ENABLE_FCOMPARE ON)   # the plotfile comparisons need amrex_fcompare
+  # ERF makes its test builds AMReX testing builds (MultiFabs start as signaling NaNs) from
+  # ERF_ENABLE_TESTS, which it is handed as OFF here; -DAMReX_TESTING=ON or OFF overrides this
+  if(NOT DEFINED AMReX_TESTING)
+    set(AMReX_TESTING ON)
+  endif()
 endif()
 
 if(_vent_tests OR ERF_ENABLE_UNIT_TESTS)

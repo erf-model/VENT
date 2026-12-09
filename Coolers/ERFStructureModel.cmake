@@ -8,8 +8,6 @@ function(erf_structure_model_add target)
   target_sources(${target} PRIVATE
     ${_dir}/VENT_Model.cpp
   )
-  # public: the unit tests include the model's headers
-  target_include_directories(${target} PUBLIC $<BUILD_INTERFACE:${_dir}>)
 endfunction()
 
 # The model's GoogleTest files, built into ERF's unit-test executable (erf_unit_tests).

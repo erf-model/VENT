@@ -8,8 +8,9 @@ This page builds VENT and runs one case. For build options, see :doc:`Building`.
 
 .. code-block:: bash
 
-   git clone --recursive https://github.com/erf-model/VENT.git
-   cd VENT
+   git clone https://github.com/erf-model/VENT.git && cd VENT
+   git submodule update --init Submodules/ERF
+   git -C Submodules/ERF submodule update --init Submodules/AMReX Submodules/googletest
 
 2. Build
 --------

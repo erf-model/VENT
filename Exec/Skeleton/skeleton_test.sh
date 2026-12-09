@@ -2,14 +2,16 @@
 #
 # skeleton_test.sh MODE DECK FCOMPARE -- LAUNCH...
 #
-# The CTests of Exec/Skeleton (see its README.md). LAUNCH is the command that runs erf_exec
+# The CTests of this case (see README.md). LAUNCH is the command that runs erf_exec
 # (for example "mpiexec -n 2 /path/erf_exec"); MODE is one of
 #
 #   run             the deck as it is; checks the model's log lines and checkpoint record
 #   no_effect       the deck without its erf.structures.model line; its plt00008 must be
-#                   identical to the one "run" wrote
+#                   identical to the one "run" wrote, also when it restarts from the
+#                   chk00004 "run" wrote (a checkpoint that holds the model's record)
 #   restart_parity  restart from the chk00004 "run" wrote; plt00008 must be identical
-#   restart_abort   restarts that must stop: no vent/Header, and a Header of another version
+#   restart_abort   restarts that must stop: no vent/Header, a Header of another version,
+#                   one with another number of units, and one that is not a record
 #
 # "run" writes into ./run; the other modes read it (CTest fixture VentSkeletonRun) and write
 # into a folder of their own. fcompare without tolerances fails on any difference.
@@ -62,7 +64,9 @@ header_ok() {
 
 case "${mode}" in
 run)
-    rm -rf run && mkdir run && cd run
+    rm -rf run
+    mkdir run
+    cd run
     "$@" "${deck}" amrex.call_addr2line=0 > run.log 2>&1 || { tail -n 30 run.log >&2; exit 1; }
     need_line run.log "VENT: structure model vent on level 0, 0 cooler units"
     need_line run.log "VENT: finished at t = 0.0008 after 8 steps of this run"
@@ -70,7 +74,9 @@ run)
     header_ok chk00008
     ;;
 no_effect)
-    rm -rf no_effect && mkdir no_effect && cd no_effect
+    rm -rf no_effect
+    mkdir no_effect
+    cd no_effect
     grep -v '^erf\.structures\.model' "${deck}" > inputs_no_model
     if grep -q '^[^#]*erf\.structures' inputs_no_model; then
         echo "FAIL: inputs_no_model still selects a structure model" >&2
@@ -82,9 +88,21 @@ no_effect)
         exit 1
     fi
     "${fcompare}" ../run/plt00008 plt00008
+    # the same deck, restarted from a checkpoint written with the model
+    mkdir from_model_chk
+    cd from_model_chk
+    "$@" ../inputs_no_model erf.restart=../../run/chk00004 amrex.call_addr2line=0 > run.log 2>&1 \
+        || { tail -n 30 run.log >&2; exit 1; }
+    if grep -qF "VENT: " run.log; then
+        echo "FAIL: the restarted reference run still ran the model" >&2
+        exit 1
+    fi
+    "${fcompare}" ../../run/plt00008 plt00008
     ;;
 restart_parity)
-    rm -rf restart_parity && mkdir restart_parity && cd restart_parity
+    rm -rf restart_parity
+    mkdir restart_parity
+    cd restart_parity
     "$@" "${deck}" erf.restart=../run/chk00004 amrex.call_addr2line=0 > run.log 2>&1 \
         || { tail -n 30 run.log >&2; exit 1; }
     need_line run.log "VENT: structure model vent on level 0, 0 cooler units, restarted from ../run/chk00004"
@@ -92,7 +110,9 @@ restart_parity)
     "${fcompare}" ../run/plt00008 plt00008
     ;;
 restart_abort)
-    rm -rf restart_abort && mkdir restart_abort && cd restart_abort
+    rm -rf restart_abort
+    mkdir restart_abort
+    cd restart_abort
     cp -R ../run/chk00004 chk_no_record
     rm -rf chk_no_record/vent
     need_abort no_record.log "holds no state of this model (no chk_no_record/vent/Header)" -- \
@@ -105,6 +125,14 @@ restart_abort)
     printf 'VENT checkpoint\nversion 1\nunits 3\n' > chk_units/vent/Header
     need_abort units.log "chk_units/vent/Header holds 3 cooler units; this run has 0" -- \
         "$@" "${deck}" erf.restart=chk_units amrex.call_addr2line=0
+    cp -R ../run/chk00004 chk_title
+    printf 'Another checkpoint\nversion 1\nunits 0\n' > chk_title/vent/Header
+    need_abort title.log "cannot read chk_title/vent/Header" -- \
+        "$@" "${deck}" erf.restart=chk_title amrex.call_addr2line=0
+    cp -R ../run/chk00004 chk_empty
+    : > chk_empty/vent/Header
+    need_abort empty.log "cannot read chk_empty/vent/Header" -- \
+        "$@" "${deck}" erf.restart=chk_empty amrex.call_addr2line=0
     ;;
 *)
     echo "$0: unknown MODE '${mode}'" >&2

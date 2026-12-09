@@ -27,7 +27,7 @@ ERF calls the model at the times it calls every structure model.
      - nothing; it reads no inputs
    * - ``level``
      - whenever ERF needs the model's level
-     - returns the finest level
+     - returns level 0
    * - ``initialize``
      - once the mesh and the initial state, or the checkpoint, exist
      - on a restart, reads and checks the record; prints one line
@@ -35,10 +35,10 @@ ERF calls the model at the times it calls every structure model.
      - once per step of the model's level, before the Runge-Kutta stages
      - counts the step
    * - ``support``
-     - after each ``advance``
+     - after each ``advance``, when the run has a level finer than the model's
      - returns no boxes
    * - ``add_momentum_sources``
-     - at every Runge-Kutta stage
+     - at every Runge-Kutta stage of the model's level, and when ERF writes a checkpoint
      - adds nothing
    * - ``write_checkpoint``
      - each time ERF writes a checkpoint
@@ -47,8 +47,8 @@ ERF calls the model at the times it calls every structure model.
      - once, when the run ends normally
      - prints one line
 
-Because the model adds nothing at any stage, the momentum equations ERF solves are those of the
-run without the model. The regression test ``VENT_Skeleton_NoEffect`` checks that the two
+Because the model adds nothing at any stage, the momentum sources are those of the run without
+the model. The model couples to level 0, so ERF has no coarser level to restrict a source onto. The regression test ``VENT_Skeleton_NoEffect`` checks that the two
 plotfiles are identical (:doc:`../RegressionTests`).
 
 .. dropdown:: Reading the record on a restart
