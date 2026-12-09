@@ -178,6 +178,6 @@ jobs:
       with:
         name: test-logs-${{ matrix.compiler }}
         path: |
-          ${{runner.workspace}}/VENT/build/Tests/Skeleton/**/*.log
+          ${{runner.workspace}}/VENT/build/Tests/Registration/**/*.log
           ${{runner.workspace}}/VENT/build/Tests/**/Backtrace.*
         if-no-files-found: ignore

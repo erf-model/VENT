@@ -66,5 +66,5 @@ Build and platforms
    * - GNU Make
      - ``Exec/GNUmakefile`` is provided. Not tested in CI.
    * - FFT solver
-     - CI builds do not enable ``ERF_ENABLE_FFT``. The case in ``Exec/Skeleton`` uses the compressible
-       solver and does not need it.
+     - CI builds do not enable ``ERF_ENABLE_FFT``. The case in ``Exec/Registration`` uses the
+       compressible solver and does not need it.

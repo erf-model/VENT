@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# skeleton_test.sh MODE DECK FCOMPARE -- LAUNCH...
+# registration_test.sh MODE DECK FCOMPARE -- LAUNCH...
 #
 # The CTests of this case (see README.md). LAUNCH is the command that runs erf_exec
 # (for example "mpiexec -n 2 /path/erf_exec"); MODE is one of
@@ -14,7 +14,7 @@
 #                   one with another number of units, and ones that are not a record (another
 #                   title, a misspelt key, a missing value, an empty file)
 #
-# "run" writes into ./run; the other modes read it (CTest fixture VentSkeletonRun) and write
+# "run" writes into ./run; the other modes read it (CTest fixture VentRegistrationRun) and write
 # into a folder of their own. fcompare without tolerances fails on any difference.
 
 set -eu -o pipefail

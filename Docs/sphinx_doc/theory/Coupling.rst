@@ -48,7 +48,7 @@ ERF calls the model at the times it calls every structure model.
      - prints one line
 
 Because the model adds nothing at any stage, the momentum sources are those of the run without
-the model. The model couples to level 0, so ERF has no coarser level to restrict a source onto. The regression test ``VENT_Skeleton_NoEffect`` checks that the two
+the model. The model couples to level 0, so ERF has no coarser level to restrict a source onto. The regression test ``VENT_Registration_NoEffect`` checks that the two
 plotfiles are identical (:doc:`../RegressionTests`).
 
 .. dropdown:: Reading the record on a restart
