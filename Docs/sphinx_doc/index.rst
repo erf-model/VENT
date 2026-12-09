@@ -14,7 +14,7 @@ refinement, LES and RANS closures, the surface layer) is available to a VENT run
       :link: GettingStarted
       :link-type: doc
 
-      Build VENT and run a first case in a few minutes.
+      Build VENT and run a first case.
 
    .. grid-item-card:: Inputs
       :link: Inputs

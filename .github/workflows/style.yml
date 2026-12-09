@@ -17,6 +17,11 @@ concurrency:
   group: ${{ github.event.pull_request.number || github.ref }}-${{ github.head_ref }}-style
   cancel-in-progress: ${{ github.ref != 'refs/heads/development' }}
 
+# bash -eo pipefail: a failing command before a pipe (cmake --build ... | tee) fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   tabs:
     runs-on: ubuntu-22.04

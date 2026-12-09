@@ -40,6 +40,11 @@ env:
   CCACHE_COMPRESSLEVEL: 10
   CCACHE_MAXSIZE: 800M
 
+# bash -eo pipefail: a failing command before a pipe (cmake --build ... | tee) fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   cuda:
     name: CUDA 12.2 sm_80 (compile only)

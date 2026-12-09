@@ -38,7 +38,7 @@ ERF calls the model at the times it calls every structure model.
      - after each ``advance``, when the run has a level finer than the model's
      - returns no boxes
    * - ``add_momentum_sources``
-     - at every Runge-Kutta stage of the model's level, and when ERF writes a checkpoint
+     - at every Runge-Kutta stage of the model's level
      - adds nothing
    * - ``write_checkpoint``
      - each time ERF writes a checkpoint

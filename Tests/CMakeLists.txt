@@ -21,7 +21,7 @@ if(_vent_tests)
   # variables may hold several words ("flux run", "--oversubscribe --allow-run-as-root"), which
   # are split here as ERF's Tests/Unit/CMakeLists.txt splits them.
   if(ERF_ENABLE_MPI)
-    if("${MPIEXEC_EXECUTABLE}" STREQUAL "")
+    if(NOT MPIEXEC_EXECUTABLE)   # empty, or MPIEXEC_EXECUTABLE-NOTFOUND from FindMPI
       message(FATAL_ERROR "VENT's tests need an MPI launcher: set MPIEXEC_EXECUTABLE "
                           "(and MPIEXEC_NUMPROC_FLAG) for this system")
     endif()
@@ -38,13 +38,10 @@ if(_vent_tests)
     endif()
   endfunction()
   vent_launch(_vent_run ${ERF_TEST_NRANKS})
-  # With MPI the restart runs on another rank count than wrote the checkpoint: 1 rank, or 2
-  # when the tests themselves run on 1. A build without MPI has one rank for both.
-  if(ERF_TEST_NRANKS EQUAL 1)
-    set(_vent_restart_nranks 2)
-  else()
-    set(_vent_restart_nranks 1)
-  endif()
+  # With MPI the restart runs on one rank more than wrote the checkpoint, so the record is read
+  # on another rank count and by ranks that do not do the I/O. A build without MPI has one
+  # rank for both.
+  math(EXPR _vent_restart_nranks "${ERF_TEST_NRANKS} + 1")
   vent_launch(_vent_run_restart ${_vent_restart_nranks})
   if(NOT ERF_ENABLE_MPI)
     set(_vent_restart_nranks 1)
@@ -78,7 +75,7 @@ if(_vent_tests)
            WORKING_DIRECTORY "${_vent_skel_dir}")
 
   # Motivation: a checkpoint without the model's record, or with a record this executable
-  # does not read (another version, another number of units, not a record at all), must stop
+  # does not read (another version, another number of units, not a record), must stop
   # the restart and name the file.
   add_test(NAME VENT_Skeleton_RestartAbort
            COMMAND ${_vent_skel} restart_abort ${_vent_skel_args} ${_vent_run}

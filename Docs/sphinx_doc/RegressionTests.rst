@@ -26,9 +26,9 @@ The tables below name these checks instead of describing them again.
   (:ref:`sec:VentCheckpoint`).
 - **Restart parity**: the deck runs straight to step 8, and again from the step-4 checkpoint
   to step 8. The plotfiles must be identical. In an MPI build the first run uses
-  ``ERF_TEST_NRANKS`` ranks (2 by default) and the restart 1 rank (2 when ``ERF_TEST_NRANKS``
-  is 1), so the record is read on another rank count than wrote it. A build without MPI uses
-  one rank for both.
+  ``ERF_TEST_NRANKS`` ranks (2 by default) and the restart one rank more, so the record is
+  read on another rank count than wrote it and by ranks that do not read the file. A build
+  without MPI uses one rank for both.
 - **Abort**: the restart must stop with a message naming the file.
 
 Skeleton
@@ -53,7 +53,7 @@ tolerance, so a change in either would still fail it. The driver is
    * - ``VENT_Skeleton_RestartParity``
      - Restart parity. Log lines name the checkpoint and report 4 steps.
    * - ``VENT_Skeleton_RestartAbort``
-     - Abort for a checkpoint without the record, with ``version 2``, with ``units 3``, with another title, and with an empty file.
+     - Abort for a checkpoint without the record, with ``version 2``, with ``units 3``, and for records that cannot be read: another title, a misspelt key, a missing value, an empty file.
 
 Test location: `Skeleton <https://github.com/erf-model/VENT/tree/development/Exec/Skeleton>`__
 

@@ -55,5 +55,5 @@ units 0
 |---|---|
 | `VENT_Skeleton_Run` | The two log lines above, with 8 steps, and `vent/Header` in `chk00004` and `chk00008`. |
 | `VENT_Skeleton_NoEffect` | `plt00008` is identical (fcompare, zero tolerance) to that of the same deck without `erf.structures.model`, run straight and restarted from the `chk00004` written with the model. |
-| `VENT_Skeleton_RestartParity` | A restart from `chk00004`, on another rank count in an MPI build, gives a `plt00008` identical to the uninterrupted run's, and the model reports 4 steps. |
-| `VENT_Skeleton_RestartAbort` | A restart stops with a message that names the file when `vent/Header` is missing, has another version, holds another number of units, has another title, or is empty. |
+| `VENT_Skeleton_RestartParity` | A restart from `chk00004`, on one rank more than the first run in an MPI build, gives a `plt00008` identical to the uninterrupted run's, and the model reports 4 steps. |
+| `VENT_Skeleton_RestartAbort` | A restart stops with a message that names the file when `vent/Header` is missing, has another version, holds another number of units, or cannot be read (another title, a misspelt key, a missing value, an empty file). |

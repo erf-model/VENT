@@ -41,9 +41,8 @@ Restart
 - The step count in the end-of-run line is not checkpointed: it counts the steps of the
   current run.
 - The record is read on any rank count. In an MPI build the restart test compares plotfiles
-  with no tolerance on another rank count (:doc:`RegressionTests`). This holds for the
-  compressible solver. With the anelastic solver, ERF runs on different rank counts differ at
-  round-off, with or without the model.
+  with no tolerance on another rank count (:doc:`RegressionTests`), with the compressible
+  solver of the test case.
 
 .. _sec:LimitsBuild:
 

@@ -7,9 +7,9 @@ name: Lint
 on:
   push:
     branches: [development]
-    paths: ['.github/**']
+    paths: ['.github/**', 'Exec/**/*.sh']
   pull_request:
-    paths: ['.github/**']
+    paths: ['.github/**', 'Exec/**/*.sh']
   workflow_dispatch:
 
 permissions:
@@ -18,6 +18,11 @@ permissions:
 concurrency:
   group: ${{ github.event.pull_request.number || github.ref }}-${{ github.head_ref }}-lint
   cancel-in-progress: ${{ github.ref != 'refs/heads/development' }}
+
+# bash -eo pipefail: a failing command before a pipe (cmake --build ... | tee) fails the step
+defaults:
+  run:
+    shell: bash
 
 jobs:
   actionlint:
@@ -54,4 +59,4 @@ jobs:
       - name: shellcheck
         run: |
           shellcheck --version
-          find .github -name '*.sh' -print0 | xargs -0 shellcheck -S warning
+          find .github Exec -name '*.sh' -print0 | xargs -0 shellcheck -S warning

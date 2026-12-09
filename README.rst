@@ -69,6 +69,7 @@ Tests
    cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON -DERF_ENABLE_TESTS=ON -DERF_ENABLE_UNIT_TESTS=ON
    cmake --build cmake-build -j
    ctest --test-dir cmake-build/Tests --output-on-failure
+   .github/workflows/scripts/run_unit_tests.sh cmake-build/ERF/Tests/Unit/erf_unit_tests
 
 License
 -------

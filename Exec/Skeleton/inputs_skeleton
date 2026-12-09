@@ -55,4 +55,8 @@ prob.R     = 1.0                 # characteristic length scale for grid [m]
 prob.sigma = 1.0                 # Gaussian standard deviation [-]
 
 # VENT
+amrex.fpe_trap_invalid  = 1   # stop on a NaN (the test build fills new data with signaling NaNs)
+amrex.fpe_trap_zero     = 1
+amrex.fpe_trap_overflow = 1
+
 erf.structures.model = vent
