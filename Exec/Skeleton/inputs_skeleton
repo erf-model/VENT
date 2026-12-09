@@ -1,0 +1,58 @@
+# VENT skeleton case: ERF's advecting isentropic vortex (the deck of
+# Submodules/ERF/Exec/RegTests/IsentropicVortex/inputs_advecting on four boxes) with
+# VENT's structure model selected. The model has no cooler units yet, so the flow is
+# that of the same deck without the erf.structures.model line; the CTests check this,
+# the model's lines in the log, and its record in the checkpoint. See README.md.
+
+erf.prob_name = "Advecting Isentropic Vortex"
+erf.init_type = Uniform
+
+max_step = 8
+
+# PROBLEM SIZE & GEOMETRY
+geometry.prob_lo     = -12  -12  -1
+geometry.prob_hi     =  12   12   1
+amr.n_cell           =  48   48   4
+amr.max_level        = 0
+amr.max_grid_size    = 24 24 4
+
+geometry.is_periodic = 1 1 0
+
+zlo.type = "SlipWall"
+zhi.type = "SlipWall"
+
+# TIME STEP CONTROL
+erf.timestepping_type    = RK3_NoSubstepping
+erf.fixed_dt             = 0.0001   # below the step erf.cfl allows on this mesh (about 0.0002 s)
+erf.compressibility_type = FullyCompressible
+
+# DIAGNOSTICS & VERBOSITY
+erf.sum_interval = -1
+erf.v            = 0
+amr.v            = 0
+
+# CHECKPOINT FILES
+erf.check_file = chk
+erf.check_int  = 4
+
+# PLOTFILES
+erf.plot_file_1 = plt
+erf.plot_int_1  = 8
+erf.plot_vars_1 = density x_velocity y_velocity z_velocity pressure theta
+
+# SOLVER CHOICE
+erf.use_gravity     = false
+erf.les_type        = "None"
+erf.molec_diff_type = "None"
+
+# PROBLEM PARAMETERS (ERF's isentropic vortex)
+prob.p_inf = 1e5                 # reference pressure [Pa]
+prob.T_inf = 300.                # reference temperature [K]
+prob.M_inf = 1.1952286093343936  # freestream Mach number [-]
+prob.alpha = 0.7853981633974483  # inflow angle, 0 --> x-aligned [rad]
+prob.beta  = 1.1088514254079065  # non-dimensional max perturbation strength [-]
+prob.R     = 1.0                 # characteristic length scale for grid [m]
+prob.sigma = 1.0                 # Gaussian standard deviation [-]
+
+# VENT
+erf.structures.model = vent

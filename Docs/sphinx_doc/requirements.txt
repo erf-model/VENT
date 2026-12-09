@@ -1,0 +1,4 @@
+sphinx>=7.0
+furo>=2024.8.6
+sphinx-copybutton
+sphinx-design>=0.6

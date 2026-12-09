@@ -1,0 +1,5 @@
+# GNU make: VENT's model, compiled into ERF as structure model "vent" when this directory is
+# listed in STRUCTURE_HOME (with USE_MOVING_BODIES = TRUE), as VENT's Exec/GNUmakefile does.
+# ERF's Exec/Make.ERF sets STRUCTURE_MODEL_DIR to this directory and puts it on VPATH and the
+# include path.
+CEXE_sources += VENT_Model.cpp
