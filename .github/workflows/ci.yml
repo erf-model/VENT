@@ -131,6 +131,7 @@ jobs:
           -DERF_ENABLE_ALL_WARNINGS:BOOL=ON \
           -DERF_ENABLE_FCOMPARE:BOOL=ON \
           -DERF_TEST_NRANKS:STRING=2 \
+          -DMPIEXEC_PREFLAGS:STRING=--oversubscribe \
           ${{github.workspace}};
 
     - name: Compile and Link

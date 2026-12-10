@@ -28,7 +28,9 @@ The tables below name these checks instead of describing them again.
   to step 8. The plotfiles must be identical. In an MPI build the first run uses
   ``ERF_TEST_NRANKS`` ranks (2 by default) and the restart one rank more, so the record is
   read on another rank count than wrote it and by ranks that do not read the file. A build
-  without MPI uses one rank for both.
+  without MPI uses one rank for both. On a machine with fewer cores than the restart's rank
+  count, Open MPI needs ``-DMPIEXEC_PREFLAGS=--oversubscribe``, as VENT's CI sets on its
+  two-core runners.
 - **Abort**: the restart must stop with a message naming the file.
 
 Registration
