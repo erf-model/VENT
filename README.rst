@@ -34,8 +34,8 @@ Building and running
    git -C Submodules/ERF submodule update --init Submodules/AMReX Submodules/googletest
    cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON
    cmake --build cmake-build -j
-   cd Exec/Skeleton
-   mpiexec -n 2 ../../cmake-build/ERF/Exec/erf_exec inputs_skeleton
+   cd Exec/Registration
+   mpiexec -n 2 ../../cmake-build/ERF/Exec/erf_exec inputs_registration
 
 Every ERF build option (``ERF_ENABLE_CUDA``, ``ERF_ENABLE_HIP``,
 ``ERF_ENABLE_SYCL``, ``ERF_ENABLE_FFT``, ...) is given to this configure as it
@@ -69,6 +69,7 @@ Tests
    cmake -S . -B cmake-build -DERF_ENABLE_MPI=ON -DERF_ENABLE_TESTS=ON -DERF_ENABLE_UNIT_TESTS=ON
    cmake --build cmake-build -j
    ctest --test-dir cmake-build/Tests --output-on-failure
+   .github/workflows/scripts/run_unit_tests.sh cmake-build/ERF/Tests/Unit/erf_unit_tests
 
 License
 -------

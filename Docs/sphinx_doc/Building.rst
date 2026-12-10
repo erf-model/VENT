@@ -29,7 +29,7 @@ Configurations
 
    .. tab-item:: CPU with MPI
 
-      Runs the case in ``Exec/Skeleton``.
+      Runs the case in ``Exec/Registration``.
 
       .. code-block:: bash
 
@@ -74,7 +74,10 @@ CMake options
        ``vent``) registers with. Must stay ON.
      - ON
    * - ``ERF_ENABLE_TESTS``
-     - Registers VENT's regression tests (:doc:`RegressionTests`). ERF's suite is not registered.
+     - Registers VENT's regression tests (:doc:`RegressionTests`); ERF's suite is not registered.
+       Also builds ``amrex_fcompare`` and makes the build an AMReX testing build (new data
+       filled with signaling NaNs; ``-DAMReX_TESTING=OFF`` overrides this), so use a build
+       without tests for production runs. Needs ERF's internal AMReX.
      - OFF
    * - ``ERF_ENABLE_UNIT_TESTS``
      - Builds ERF's GoogleTest executables with VENT's unit tests in them. The default is taken
@@ -110,6 +113,12 @@ GNU Make
    * - ``USE_MPI``
      - Builds with MPI.
      - TRUE
+   * - ``TEST``, ``USE_ASSERTION``
+     - An AMReX testing build with assertions on.
+     - TRUE
+   * - ``COMP``
+     - Compiler family.
+     - ``gnu``
 
 Updating ERF
 ------------
@@ -150,7 +159,7 @@ double precision.
      - tabs, trailing whitespace, codespell; actionlint, shellcheck
    * - ``DocHTML -- Build``
      - these pages
-     - ``sphinx-build -W``; deploys from ``development`` once publishing is switched on
+     - ``sphinx-build -W``; deploys from ``development`` when the repository variable ``VENT_PUBLISH_DOCS`` is ``true``
 
 A compiler warning in a VENT file fails the build job. In the GCC job, warnings in ERF files
 and linker warnings also fail it. ``.github/workflows/scripts/build_report.sh`` applies these

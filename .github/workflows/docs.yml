@@ -19,6 +19,11 @@ concurrency:
 permissions:
   contents: read
 
+# bash -eo pipefail: a failing command before a pipe (cmake --build ... | tee) fails the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: ubuntu-22.04

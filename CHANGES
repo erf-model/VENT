@@ -1,5 +1,5 @@
 #VENT (erf-model/VENT)
     -- ERF as a git submodule (Submodules/ERF), the structure model "vent" (Coolers/), its
-       checkpoint record, the case Exec/Skeleton, CTest and unit tests, continuous
+       checkpoint record, the case Exec/Registration, CTest and unit tests, continuous
        integration and documentation.
        ERF's release history is in Submodules/ERF/CHANGES.

@@ -119,10 +119,7 @@ private:
                   + " holds no state of this model (no " + file + "); it was written without it");
         }
         Vector<char> buffer;
-        ParallelDescriptor::ReadAndBcastFile(file, buffer);
-        if (buffer.empty()) {
-            Abort("erf.structures.model = vent: cannot read " + file);
-        }
+        ParallelDescriptor::ReadAndBcastFile(file, buffer);   // aborts if the file cannot be opened
         std::istringstream is(std::string(buffer.dataPtr()));
         std::string title;
         std::string key_version;

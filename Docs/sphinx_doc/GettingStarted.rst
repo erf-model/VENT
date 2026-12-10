@@ -31,9 +31,9 @@ Each folder in ``Exec`` is a ready-to-run case with its own README:
 
 .. code-block:: bash
 
-   cp -r Exec/Skeleton run-skeleton
-   cd run-skeleton
-   mpiexec -n 2 ../cmake-build/ERF/Exec/erf_exec inputs_skeleton
+   cp -r Exec/Registration run-registration
+   cd run-registration
+   mpiexec -n 2 ../cmake-build/ERF/Exec/erf_exec inputs_registration
 
 It takes a few seconds: eight steps of ERF's advecting isentropic vortex with VENT's model
 selected.

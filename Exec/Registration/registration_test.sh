@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# skeleton_test.sh MODE DECK FCOMPARE -- LAUNCH...
+# registration_test.sh MODE DECK FCOMPARE -- LAUNCH...
 #
 # The CTests of this case (see README.md). LAUNCH is the command that runs erf_exec
 # (for example "mpiexec -n 2 /path/erf_exec"); MODE is one of
@@ -11,9 +11,10 @@
 #                   chk00004 "run" wrote (a checkpoint that holds the model's record)
 #   restart_parity  restart from the chk00004 "run" wrote; plt00008 must be identical
 #   restart_abort   restarts that must stop: no vent/Header, a Header of another version,
-#                   one with another number of units, and one that is not a record
+#                   one with another number of units, and ones that are not a record (another
+#                   title, a misspelt key, a missing value, an empty file)
 #
-# "run" writes into ./run; the other modes read it (CTest fixture VentSkeletonRun) and write
+# "run" writes into ./run; the other modes read it (CTest fixture VentRegistrationRun) and write
 # into a folder of their own. fcompare without tolerances fails on any difference.
 
 set -eu -o pipefail
@@ -129,6 +130,14 @@ restart_abort)
     printf 'Another checkpoint\nversion 1\nunits 0\n' > chk_title/vent/Header
     need_abort title.log "cannot read chk_title/vent/Header" -- \
         "$@" "${deck}" erf.restart=chk_title amrex.call_addr2line=0
+    cp -R ../run/chk00004 chk_key
+    printf 'VENT checkpoint\nrevision 1\nunits 0\n' > chk_key/vent/Header
+    need_abort key.log "cannot read chk_key/vent/Header" -- \
+        "$@" "${deck}" erf.restart=chk_key amrex.call_addr2line=0
+    cp -R ../run/chk00004 chk_no_value
+    printf 'VENT checkpoint\nversion 1\nunits\n' > chk_no_value/vent/Header
+    need_abort no_value.log "cannot read chk_no_value/vent/Header" -- \
+        "$@" "${deck}" erf.restart=chk_no_value amrex.call_addr2line=0
     cp -R ../run/chk00004 chk_empty
     : > chk_empty/vent/Header
     need_abort empty.log "cannot read chk_empty/vent/Header" -- \
